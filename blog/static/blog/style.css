@@ -1,0 +1,1042 @@
+/* ==========================================================================
+   Modern Social Network Style for Django Blog
+   Inspired by modern feeds (Threads / VK / Telegram / X)
+   ========================================================================== */
+
+:root {
+    --bg: #f2f4f8;
+    --surface: #ffffff;
+    --surface-muted: #f7f9fc;
+    --surface-hover: #eef2f9;
+    --header-bg: rgba(255, 255, 255, 0.84);
+
+    --text: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #64748b;
+
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+    --accent-2: #6366f1;
+    --accent-soft: rgba(37, 99, 235, 0.1);
+    --accent-ring: rgba(37, 99, 235, 0.18);
+    --accent-gradient: linear-gradient(135deg, #2563eb 0%, #6366f1 100%);
+
+    --danger: #e11d48;
+    --danger-hover: #be123c;
+    --danger-soft: rgba(225, 29, 72, 0.09);
+
+    --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+    --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+    --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
+    --shadow-btn: 0 4px 14px rgba(37, 99, 235, 0.28);
+
+    --radius-sm: 10px;
+    --radius-md: 14px;
+    --radius-lg: 18px;
+    --radius-pill: 999px;
+
+    --transition: 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    --header-height: 68px;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg: #0b0f14;
+        --surface: #151b23;
+        --surface-muted: #1b222c;
+        --surface-hover: #222b38;
+        --header-bg: rgba(21, 27, 35, 0.84);
+
+        --text: #f1f5f9;
+        --text-secondary: #cbd5e1;
+        --text-muted: #8b9ab0;
+
+        --border: #252f3d;
+        --border-strong: #334155;
+
+        --accent: #3b82f6;
+        --accent-hover: #60a5fa;
+        --accent-2: #818cf8;
+        --accent-soft: rgba(59, 130, 246, 0.16);
+        --accent-ring: rgba(59, 130, 246, 0.28);
+        --accent-gradient: linear-gradient(135deg, #3b82f6 0%, #818cf8 100%);
+
+        --danger: #fb7185;
+        --danger-hover: #f43f5e;
+        --danger-soft: rgba(244, 63, 94, 0.16);
+
+        --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+        --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.28);
+        --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.42);
+        --shadow-btn: 0 4px 16px rgba(59, 130, 246, 0.32);
+    }
+}
+
+/* ---------- Reset & Base ---------- */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", "Helvetica Neue", Arial, sans-serif;
+    font-size: 15.5px;
+    line-height: 1.6;
+    color: var(--text);
+    background-color: var(--bg);
+    background-image:
+        radial-gradient(ellipse 80% 50% at 15% -10%, rgba(37, 99, 235, 0.08), transparent),
+        radial-gradient(ellipse 70% 45% at 88% 0%, rgba(99, 102, 241, 0.07), transparent);
+    background-attachment: fixed;
+
+    display: grid;
+    grid-template-columns: minmax(16px, 1fr) 256px minmax(0, 744px) minmax(16px, 1fr);
+    grid-template-rows: auto 1fr auto;
+    grid-template-areas:
+        "header header header header"
+        ".      aside  main   ."
+        "footer footer footer footer";
+    column-gap: 24px;
+    row-gap: 26px;
+}
+
+a {
+    color: var(--accent);
+    text-decoration: none;
+    transition: color var(--transition), background-color var(--transition), border-color var(--transition), transform var(--transition), box-shadow var(--transition);
+}
+
+a:hover {
+    color: var(--accent-hover);
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 4px var(--accent-ring);
+}
+
+img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+}
+
+hr {
+    border: 0;
+    border-top: 1px solid var(--border);
+    margin: 24px 0;
+}
+
+/* ---------- Header & Navigation ---------- */
+
+header {
+    grid-area: header;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    min-height: var(--header-height);
+    padding: 12px max(24px, calc((100vw - 1024px) / 2));
+    background: var(--header-bg);
+    backdrop-filter: saturate(180%) blur(14px);
+    -webkit-backdrop-filter: saturate(180%) blur(14px);
+    border-bottom: 1px solid var(--border);
+    box-shadow: var(--shadow-xs);
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 1.38rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.2;
+}
+
+header h1 a {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--accent-gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: var(--accent);
+}
+
+header h1 a::before {
+    content: "";
+    width: 30px;
+    height: 30px;
+    border-radius: 10px;
+    background: var(--accent-gradient);
+    box-shadow: var(--shadow-btn);
+    flex-shrink: 0;
+    -webkit-text-fill-color: initial;
+    background-image:
+        radial-gradient(circle at 32% 30%, rgba(255, 255, 255, 0.35), transparent 55%),
+        var(--accent-gradient);
+}
+
+header nav ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+header nav li {
+    margin: 0;
+    display: flex;
+    align-items: center;
+}
+
+header nav a,
+header nav form button[type="submit"] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: var(--radius-pill);
+    font-size: 0.92rem;
+    font-weight: 600;
+    font-family: inherit;
+    line-height: 1.2;
+    color: var(--text-secondary);
+    background: transparent;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: all var(--transition);
+    white-space: nowrap;
+}
+
+header nav a:hover {
+    color: var(--text);
+    background: var(--surface-hover);
+}
+
+/* Primary CTA in nav: New Post */
+header nav a[href*="/post/new"] {
+    color: #ffffff;
+    background: var(--accent-gradient);
+    box-shadow: var(--shadow-btn);
+    padding: 8px 16px;
+}
+
+header nav a[href*="/post/new"]::before {
+    content: "+";
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+header nav a[href*="/post/new"]:hover {
+    color: #ffffff;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.36);
+}
+
+/* Register CTA for guests */
+header nav a[href*="/register"] {
+    color: #ffffff;
+    background: var(--accent-gradient);
+    box-shadow: var(--shadow-btn);
+    padding: 8px 16px;
+}
+
+header nav a[href*="/register"]:hover {
+    color: #ffffff;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.36);
+}
+
+/* Logout button */
+header nav form button[type="submit"] {
+    color: var(--text-secondary);
+    border-color: var(--border);
+    background: var(--surface);
+    padding: 7px 14px;
+}
+
+header nav form button[type="submit"]:hover {
+    color: var(--danger);
+    border-color: var(--danger);
+    background: var(--danger-soft);
+}
+
+/* ---------- Sidebar (Categories) ---------- */
+
+aside {
+    grid-area: aside;
+    align-self: start;
+    position: sticky;
+    top: calc(var(--header-height) + 22px);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 18px;
+    box-shadow: var(--shadow-sm);
+}
+
+aside h3 {
+    margin: 0 0 12px;
+    padding: 0 10px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+aside ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+aside li {
+    margin: 0;
+    font-size: 0.93rem;
+    color: var(--text-muted);
+}
+
+aside li:not(:has(a)) {
+    padding: 8px 12px;
+    font-style: italic;
+}
+
+aside li a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 12px;
+    border-radius: var(--radius-sm);
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+aside li a::before {
+    content: "#";
+    font-weight: 700;
+    color: var(--accent);
+    opacity: 0.75;
+    transition: opacity var(--transition), transform var(--transition);
+}
+
+aside li a:hover {
+    color: var(--accent);
+    background: var(--accent-soft);
+    transform: translateX(3px);
+}
+
+aside li a:hover::before {
+    opacity: 1;
+}
+
+/* ---------- Main Content ---------- */
+
+main {
+    grid-area: main;
+    min-width: 0;
+    width: 100%;
+    align-self: start;
+}
+
+main > h1,
+main > h2 {
+    margin: 0 0 18px;
+    font-size: 1.65rem;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.25;
+    color: var(--text);
+}
+
+main > h3 {
+    margin: 22px 0 12px;
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--text);
+}
+
+/* Card style for non-feed single pages (detail, forms, auth, profile, delete) */
+main:has(> form),
+main:has(> hr),
+main:has(> a[href*="profile/edit"]),
+main:has(> p:only-of-type) {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 28px 30px;
+    box-shadow: var(--shadow-sm);
+}
+
+/* Auth pages (login / register): sleek centered card */
+main:has(> form input[type="password"]) {
+    max-width: 480px;
+    margin: 12px auto 0;
+    padding: 34px 32px;
+    box-shadow: var(--shadow-md);
+}
+
+main:has(> form input[type="password"]) > h2 {
+    text-align: center;
+    margin-bottom: 24px;
+    font-size: 1.75rem;
+}
+
+main:has(> form input[type="password"]) > p {
+    text-align: center;
+    margin: 20px 0 0;
+    color: var(--text-muted);
+    font-size: 0.94rem;
+}
+
+main:has(> form input[type="password"]) > p a {
+    font-weight: 600;
+}
+
+/* Keep empty-feed message on home/post_list clean */
+main:has(> h2 + p:last-child):not(:has(> hr)):not(:has(> form)):not(:has(> a[href*="profile/edit"])) {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 28px 30px;
+    box-shadow: var(--shadow-sm);
+}
+
+/* ---------- Feed Lists (home.html & post_list.html) ---------- */
+
+main > ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+main > ul > li {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px 24px;
+    box-shadow: var(--shadow-sm);
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    line-height: 1.55;
+    transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+}
+
+main > ul > li:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--border-strong);
+}
+
+main > ul > li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 18px;
+    bottom: 18px;
+    width: 3px;
+    border-radius: 0 4px 4px 0;
+    background: var(--accent-gradient);
+    opacity: 0;
+    transition: opacity var(--transition);
+}
+
+main > ul > li:hover::before {
+    opacity: 1;
+}
+
+main > ul > li > a {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 1.18rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 1.35;
+    color: var(--text);
+}
+
+main > ul > li > a:hover {
+    color: var(--accent);
+}
+
+/* ---------- Pagination ---------- */
+
+.pagination {
+    margin-top: 22px;
+    display: flex;
+    justify-content: center;
+}
+
+.pagination .step-links {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    padding: 6px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    box-shadow: var(--shadow-sm);
+}
+
+.pagination a {
+    display: inline-flex;
+    align-items: center;
+    padding: 7px 14px;
+    border-radius: var(--radius-pill);
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.pagination a:hover {
+    color: var(--accent);
+    background: var(--accent-soft);
+}
+
+.pagination .current {
+    display: inline-flex;
+    align-items: center;
+    padding: 7px 14px;
+    border-radius: var(--radius-pill);
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-soft);
+}
+
+/* ---------- Post Detail Page ---------- */
+
+main:has(> hr) > h2 {
+    font-size: 1.9rem;
+    margin-bottom: 12px;
+    line-height: 1.22;
+}
+
+main:has(> hr) > p {
+    margin: 6px 0;
+    color: var(--text-muted);
+    font-size: 0.92rem;
+}
+
+/* Post edit & delete action buttons */
+main:has(> hr) > p:has(a[href*="/edit/"], a[href*="/delete/"]) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+main a[href*="/edit/"]:not([href*="profile/edit"]),
+main a[href*="/delete/"] {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 15px;
+    border-radius: var(--radius-pill);
+    font-size: 0.88rem;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    background: var(--surface-muted);
+    color: var(--text-secondary);
+}
+
+main a[href*="/edit/"]:not([href*="profile/edit"]):hover {
+    color: var(--accent);
+    border-color: var(--accent);
+    background: var(--accent-soft);
+}
+
+main a[href*="/delete/"] {
+    color: var(--danger);
+    border-color: transparent;
+    background: var(--danger-soft);
+}
+
+main a[href*="/delete/"]:hover {
+    color: #ffffff;
+    background: var(--danger);
+}
+
+/* Post body */
+main:has(> hr) > div:not(.pagination):not([style*="border"]) {
+    font-size: 1.03rem;
+    line-height: 1.78;
+    color: var(--text);
+}
+
+main:has(> hr) > div:not(.pagination):not([style*="border"]) p {
+    margin: 0 0 14px;
+}
+
+main:has(> hr) > div:not(.pagination):not([style*="border"]) p:last-child {
+    margin-bottom: 0;
+}
+
+/* Comment cards (override inline style in post_detail.html cleanly) */
+main > div[style*="border"] {
+    border: 1px solid var(--border) !important;
+    border-radius: var(--radius-md) !important;
+    background: var(--surface-muted) !important;
+    padding: 15px 18px !important;
+    margin-bottom: 12px !important;
+    transition: border-color var(--transition), background-color var(--transition);
+}
+
+main > div[style*="border"]:hover {
+    border-color: var(--border-strong) !important;
+    background: var(--surface-hover) !important;
+}
+
+main > div[style*="border"] > strong {
+    display: inline-block;
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-right: 6px;
+}
+
+main > div[style*="border"] > small {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+}
+
+main > div[style*="border"] p {
+    margin: 8px 0 0;
+    font-size: 0.95rem;
+    line-height: 1.58;
+    color: var(--text-secondary);
+}
+
+/* Back to home link */
+main:has(> hr) > p:last-child a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 10px;
+    padding: 8px 16px;
+    border-radius: var(--radius-pill);
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    background: var(--surface-muted);
+    border: 1px solid var(--border);
+}
+
+main:has(> hr) > p:last-child a:hover {
+    color: var(--accent);
+    background: var(--accent-soft);
+    border-color: transparent;
+}
+
+/* ---------- Forms (Create / Edit Post, Auth, Comment, Profile Edit) ---------- */
+
+main form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+main form p {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+main form label {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+main form input[type="text"],
+main form input[type="email"],
+main form input[type="password"],
+main form input[type="date"],
+main form input[type="number"],
+main form input[type="url"],
+main form textarea,
+main form select {
+    width: 100%;
+    padding: 11px 14px;
+    font-family: inherit;
+    font-size: 0.96rem;
+    line-height: 1.5;
+    color: var(--text);
+    background: var(--surface-muted);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    transition: border-color var(--transition), background-color var(--transition), box-shadow var(--transition);
+}
+
+main form input:hover,
+main form textarea:hover,
+main form select:hover {
+    border-color: var(--border-strong);
+}
+
+main form input:focus,
+main form textarea:focus,
+main form select:focus {
+    outline: none;
+    background: var(--surface);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px var(--accent-ring);
+}
+
+main form textarea {
+    resize: vertical;
+    min-height: 110px;
+}
+
+/* File input (profile avatar upload) */
+main form input[type="file"] {
+    padding: 10px 12px;
+    font-family: inherit;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    background: var(--surface-muted);
+    border: 1.5px dashed var(--border-strong);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+}
+
+main form input[type="file"]::file-selector-button {
+    margin-right: 12px;
+    padding: 7px 14px;
+    border: 0;
+    border-radius: var(--radius-pill);
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--accent);
+    background: var(--accent-soft);
+    cursor: pointer;
+    transition: background-color var(--transition), color var(--transition);
+}
+
+main form input[type="file"]::file-selector-button:hover {
+    color: #ffffff;
+    background: var(--accent);
+}
+
+main form input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--accent);
+    cursor: pointer;
+}
+
+/* Django form help text & errors */
+main form .helptext,
+main form ul:not(.errorlist) {
+    margin: 2px 0 0;
+    padding-left: 18px;
+    font-size: 0.82rem;
+    line-height: 1.45;
+    color: var(--text-muted);
+}
+
+main form .helptext {
+    padding-left: 0;
+}
+
+main form ul.errorlist {
+    margin: 0;
+    padding: 10px 14px;
+    list-style: none;
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--danger);
+    background: var(--danger-soft);
+    border: 1px solid rgba(225, 29, 72, 0.25);
+    border-radius: var(--radius-sm);
+}
+
+/* Primary submit button */
+main form button[type="submit"] {
+    align-self: flex-start;
+    margin-top: 6px;
+    padding: 11px 24px;
+    border: 0;
+    border-radius: var(--radius-pill);
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #ffffff;
+    background: var(--accent-gradient);
+    box-shadow: var(--shadow-btn);
+    cursor: pointer;
+    transition: transform var(--transition), box-shadow var(--transition), filter var(--transition);
+}
+
+main form button[type="submit"]:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 7px 20px rgba(37, 99, 235, 0.36);
+    filter: brightness(1.04);
+}
+
+main form button[type="submit"]:active {
+    transform: translateY(0) scale(0.98);
+}
+
+/* Full-width submit on auth forms */
+main:has(> form input[type="password"]) form button[type="submit"] {
+    width: 100%;
+    align-self: stretch;
+    padding: 12px 24px;
+}
+
+/* Cancel link on post_form.html */
+main:has(> h1 + form) > p a {
+    display: inline-flex;
+    align-items: center;
+    margin-top: 4px;
+    padding: 8px 16px;
+    border-radius: var(--radius-pill);
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    background: var(--surface-muted);
+    border: 1px solid var(--border);
+}
+
+main:has(> h1 + form) > p a:hover {
+    color: var(--text);
+    background: var(--surface-hover);
+}
+
+/* ---------- Delete Confirmation Page ---------- */
+
+main form:has(> a) {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 18px;
+}
+
+main form:has(> a) button[type="submit"] {
+    margin-top: 0;
+    background: var(--danger);
+    box-shadow: 0 4px 14px rgba(225, 29, 72, 0.28);
+}
+
+main form:has(> a) button[type="submit"]:hover {
+    background: var(--danger-hover);
+    box-shadow: 0 6px 18px rgba(225, 29, 72, 0.36);
+}
+
+main form:has(> a) > a {
+    display: inline-flex;
+    align-items: center;
+    padding: 11px 22px;
+    border-radius: var(--radius-pill);
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    background: var(--surface-muted);
+    border: 1px solid var(--border);
+}
+
+main form:has(> a) > a:hover {
+    color: var(--text);
+    background: var(--surface-hover);
+}
+
+/* ---------- Profile Page ---------- */
+
+main:has(> a[href*="profile/edit"]) img[alt="Avatar"] {
+    width: 128px;
+    height: 128px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin: 6px 0 22px;
+    border: 4px solid var(--surface);
+    box-shadow:
+        0 0 0 2px var(--accent),
+        var(--shadow-md);
+}
+
+main:has(> a[href*="profile/edit"]) > p {
+    margin: 0 0 10px;
+    padding: 12px 16px;
+    background: var(--surface-muted);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    font-size: 0.96rem;
+    color: var(--text);
+}
+
+main:has(> a[href*="profile/edit"]) > p strong {
+    display: inline-block;
+    min-width: 138px;
+    color: var(--text-muted);
+    font-weight: 600;
+}
+
+main > a[href*="profile/edit"] {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 14px;
+    padding: 11px 22px;
+    border-radius: var(--radius-pill);
+    font-size: 0.94rem;
+    font-weight: 700;
+    color: #ffffff;
+    background: var(--accent-gradient);
+    box-shadow: var(--shadow-btn);
+}
+
+main > a[href*="profile/edit"]:hover {
+    color: #ffffff;
+    transform: translateY(-1px);
+    box-shadow: 0 7px 20px rgba(37, 99, 235, 0.36);
+}
+
+/* ---------- Footer ---------- */
+
+footer {
+    grid-area: footer;
+    margin-top: 18px;
+    padding: 22px 24px;
+    text-align: center;
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+}
+
+footer p {
+    margin: 0;
+}
+
+/* ---------- Responsive (Tablet & Mobile) ---------- */
+
+@media (max-width: 900px) {
+    body {
+        grid-template-columns: 16px minmax(0, 1fr) 16px;
+        grid-template-rows: auto auto 1fr auto;
+        grid-template-areas:
+            "header header header"
+            ".      aside  ."
+            ".      main   ."
+            "footer footer footer";
+        column-gap: 0;
+        row-gap: 18px;
+    }
+
+    header {
+        padding: 12px 16px;
+        justify-content: center;
+    }
+
+    header nav ul {
+        justify-content: center;
+    }
+
+    aside {
+        position: static;
+        padding: 14px 16px;
+    }
+
+    aside h3 {
+        padding: 0 4px;
+        margin-bottom: 10px;
+    }
+
+    aside ul {
+        flex-direction: row;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        gap: 8px;
+        padding-bottom: 4px;
+        scrollbar-width: thin;
+    }
+
+    aside li a {
+        white-space: nowrap;
+        padding: 7px 14px;
+        border-radius: var(--radius-pill);
+        background: var(--surface-muted);
+        border: 1px solid var(--border);
+    }
+
+    aside li a:hover {
+        transform: none;
+    }
+
+    main:has(> form),
+    main:has(> hr),
+    main:has(> a[href*="profile/edit"]),
+    main:has(> form input[type="password"]) {
+        padding: 22px 18px;
+    }
+
+    main > ul > li {
+        padding: 16px 18px;
+    }
+
+    main:has(> a[href*="profile/edit"]) > p strong {
+        display: block;
+        min-width: 0;
+        margin-bottom: 2px;
+        font-size: 0.84rem;
+    }
+}
+
+@media (max-width: 480px) {
+    header h1 {
+        font-size: 1.2rem;
+    }
+
+    header nav a,
+    header nav form button[type="submit"] {
+        padding: 6px 11px;
+        font-size: 0.84rem;
+    }
+
+    main > h1,
+    main > h2,
+    main:has(> hr) > h2 {
+        font-size: 1.4rem;
+    }
+}
